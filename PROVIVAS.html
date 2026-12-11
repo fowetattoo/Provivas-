@@ -280,7 +280,7 @@ let D=null,HIS=[],RED=[],sel=null,W=0,H=0,DPR=1,saveT=null;
 const mkLayer=n=>({id:uid(),name:n,vis:true,op:1,lock:false,objs:[]});
 const DEFLL=[41.5592,2.2985];
 function newDoc(p){const d={id:uid(),name:p.name||'Plano sin título',kind:p.gis?'gis':'paper',w:p.w||0,h:p.h||0,scale:p.scale||500,zone:p.zone||31,
- layers:[],al:'',assets:{},cnt:{},sym:1,labels:true,colorBy:'red',grid:false,autoPozo:true,base:'carto',cat:false,baseOp:1,view:null,updated:Date.now(),thumb:'',demo:!!p.demo};
+ layers:[],al:'',assets:{},cnt:{},sym:1,labels:true,colorBy:'red',grid:false,autoPozo:true,base:'osm',cat:false,baseOp:1,view:null,updated:Date.now(),thumb:'',demo:!!p.demo};
  d.layers=p.gis?[mkLayer('Croquis'),mkLayer('Red de saneamiento'),mkLayer('Anotaciones')]:[mkLayer('Fondo'),mkLayer('Croquis'),mkLayer('Red de saneamiento'),mkLayer('Anotaciones')];
  d.al=d.layers[d.layers.length-2].id;
  if(p.gis){const u=toUTM(p.lat||DEFLL[0],p.lon||DEFLL[1],d.zone);d.view={cx:u[0],cy:u[1],s:1.6}}return d}
@@ -318,12 +318,11 @@ function loadJS(u){return loaded[u]||(loaded[u]=new Promise((r,j)=>{const s=docu
 
 /* ---------- mapa base ---------- */
 const BASES={none:{n:'Sin mapa'},
- carto:{n:'Callejero',u:(z,x,y)=>`https://${'abcd'[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/voyager/${z}/${x}/${y}.png`,max:20},
  pnoa:{n:'Ortofoto PNOA',u:(z,x,y)=>`https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix=${z}&TileRow=${y}&TileCol=${x}`,max:20},
  sat:{n:'Satélite',u:(z,x,y)=>`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y}/${x}`,max:19},
  ign:{n:'Mapa IGN',u:(z,x,y)=>`https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix=${z}&TileRow=${y}&TileCol=${x}`,max:20},
- osm:{n:'OSM',u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19}};
-const CHAIN=['carto','pnoa','sat','ign','osm'];
+ osm:{n:'Callejero',u:(z,x,y)=>`https://tile.openstreetmap.org/${z}/${x}/${y}.png`,max:19}};
+const CHAIN=['osm','pnoa','ign','sat'];
 const CATU=(z,x,y)=>{const sz=40075016.686/2**z,mx=-20037508.343+x*sz,my=20037508.343-y*sz;return`https://ovc.catastro.meh.es/Cartografia/WMS/ServidorWMS.aspx?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetMap&LAYERS=Catastro&STYLES=&SRS=EPSG:3857&BBOX=${mx},${my-sz},${mx+sz},${my}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=TRUE`};
 const TC=new Map(),BF={};let tileOK=0,tileBad=0,offline=false;
 const bf=k=>BF[k]||(BF[k]={ok:0,bad:0});
@@ -346,7 +345,7 @@ function utmGrid(c,w,h,v){const m=110/v.s,e=10**Math.floor(Math.log10(m)),st=[1,
  c.textAlign='right';for(let y=Math.ceil(a[1]/st)*st;y<=b[1];y+=st){const p=w2s(0,y,v,w,h)[1];c.fillText(Math.round(y).toLocaleString('es-ES'),w-4,p-2)}c.restore()}
 const lon2t=(l,z)=>(l+180)/360*2**z, lat2t=(a,z)=>{const r=a*PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/PI)/2*2**z};
 const t2lon=(x,z)=>x/2**z*360-180, t2lat=(y,z)=>{const n=PI-2*PI*y/2**z;return 180/PI*Math.atan(.5*(Math.exp(n)-Math.exp(-n)))};
-function drawBase(c,w,h,v,pr){if(!BASES[D.base])D.base='carto';const B=BASES[D.base];if(offline||!B.u)utmGrid(c,w,h,v);if((!B.u||offline)&&!D.cat)return;
+function drawBase(c,w,h,v,pr){if(!BASES[D.base])D.base='osm';const B=BASES[D.base];if(offline||!B.u)utmGrid(c,w,h,v);if((!B.u||offline)&&!D.cat)return;
  const cs=[[0,0],[w,0],[0,h],[w,h]].map(([x,y])=>{const p=s2w(x,y,v,w,h);return fromUTM(p[0],p[1],D.zone)});
  const la=cs.map(p=>p[0]),lo=cs.map(p=>p[1]),lat=(Math.min(...la)+Math.max(...la))/2;
  let z=Math.round(Math.log2(156543.03*Math.cos(lat*PI/180)*v.s));z=clamp(z,2,B&&B.max||19);
@@ -720,7 +719,7 @@ function gisSheet(){if(D.kind!=='gis'){openSheet('gis','GIS y GPS',`<p class="no
  <div class="grp" style="padding:4px 14px 8px"><div class="kv"><span>GPS</span><b>${gps?'±'+Math.round(gps.acc)+' m · '+nf(gps.x,1)+' / '+nf(gps.y,1):gpsW!==null?'Buscando…':'Apagado'}</b></div>
  <div class="btns"><button class="btn ${gpsW!==null?'':'p'}" id="ggps">${gpsW!==null?'Apagar GPS':'Activar GPS'}</button><button class="btn" id="gpz">Pozo en mi posición</button><button class="btn" id="gim">Imbornal en mi posición</button></div></div>
  <div class="grp" style="padding:4px 14px 8px"><span class="note">Ir a coordenadas · UTM ETRS89 huso ${D.zone}</span><div class="two">${fld('gx','X (Este)','','number')}${fld('gy','Y (Norte)','','number')}</div><span class="note">o latitud / longitud</span><div class="two">${fld('gla','Latitud','','number')}${fld('glo','Longitud','','number')}</div><div class="btns"><button class="btn p" id="ggo">Ir</button><button class="btn" id="gall">Ver toda la red</button></div></div>
- <p class="note">Si un mapa no responde, PROVIVAS prueba el siguiente solo. Mapas: © OpenStreetMap y CARTO, Esri, IGN (PNOA) y Dirección General del Catastro. En la vista de Claude los mapas y el GPS pueden estar bloqueados por seguridad: abre el archivo HTML en Safari para usarlos en campo.</p>`);
+ <p class="note">Si un mapa no responde, PROVIVAS prueba el siguiente solo. Mapas: © colaboradores de OpenStreetMap, Esri, IGN (PNOA) y Dirección General del Catastro. En la vista de Claude los mapas y el GPS pueden estar bloqueados por seguridad: abre el archivo HTML en Safari para usarlos en campo.</p>`);
  b.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>{D.base=x.dataset.b;BF[D.base]={ok:0,bad:0};offline=false;tileBad=0;TC.clear();$('#gbad').style.display='none';changed();gisSheet()});
  $('#gcat').onchange=e=>{D.cat=e.target.checked;changed()};$('#gop').oninput=e=>{D.baseOp=+e.target.value;req();markDirty()};
  $('#ggps').onclick=()=>{gpsW!==null?gpsStop():gpsStart(true);gisSheet()};
