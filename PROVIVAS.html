@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>PROVIVAS</title>
 <meta name="claude:search" content="PROVIVAS es una app de dibujo tipo Procreate para planos de redes de saneamiento y colectores. Se dibuja a mano alzada con pinceles y se colocan pozos, tramos, imbornales, acometidas y otros elementos con atributos, sobre papel o sobre un plano GIS georreferenciado en UTM. Tiene galería de planos, capas, color, GPS, inventario e importación y exportación de imágenes, PDF, GeoJSON, KML, GPX, CSV, DXF y Shapefile.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="PROVIVAS">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#efeff1">
+<link rel="apple-touch-icon" href="icono.png">
+<link rel="icon" type="image/png" href="icono.png">
+<link rel="manifest" href="manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -116,7 +124,7 @@ svg{display:block}
 .it .t small{display:block;font-weight:400;color:var(--mut);font-size:13px}
 .tag{background:#eeeff2;border-radius:12px;padding:4px 10px;font-size:13px;font-weight:600;color:#55575e;white-space:nowrap}
 .seg{display:flex;flex-wrap:wrap;background:#e4e5e9;border-radius:14px;padding:3px;gap:2px}
-.seg button{flex:1;padding:9px 10px;border-radius:11px;font-size:14px;font-weight:600;white-space:nowrap;color:#55575e}
+.seg button{flex:1 1 auto;min-width:max-content;padding:9px 10px;border-radius:11px;font-size:14px;font-weight:600;white-space:nowrap;color:#55575e}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .lib{display:grid;grid-template-columns:42% 58%;gap:10px}
 .cats{display:flex;flex-direction:column;gap:8px}
@@ -157,7 +165,7 @@ svg{display:block}
 .tbl table{border-collapse:collapse;width:100%;font-size:13px}
 .tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid #eee;text-align:left;white-space:nowrap}
 .tbl td.n{text-align:right;font-variant-numeric:tabular-nums}
-#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-140%);background:rgba(27,28,31,.9);color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 16px);transform:translate(-50%,-260%);background:rgba(27,28,31,.9);color:#fff;padding:10px 18px;border-radius:22px;font-size:14px;font-weight:600;z-index:40;transition:transform .25s;max-width:90vw;text-align:center}
 #toast.on{transform:translate(-50%,0)}
 </style>
 <div id="ov"></div>
@@ -242,7 +250,7 @@ const ANN={texto:{n:'Texto',h:'Toca donde quieras escribir'},cota:{n:'Cota / dim
 const CATS=[
  {n:'Saneamiento',ic:'net',it:['net:pozo','net:tramo','net:imbornal','net:acometida','net:arqueta','net:canal','net:aliviadero','net:bombeo','net:valvula','net:vertido','net:fosa','net:incidencia']},
  {n:'Anotación',ic:'size',it:['ann:texto','ann:cota','ann:medir','br:flecha','br:nube']},
- {n:'IVAN',ic:'brush',it:['br:narinder','br:estilo','br:aero_p']},
+ {n:'Delineante',ic:'brush',it:['br:narinder','br:estilo','br:aero_p']},
  {n:'Boceto',ic:'brush',it:['br:hb','br:narinder']},
  {n:'Entintado',ic:'brush',it:['br:estilo','br:tinta','br:rotu']},
  {n:'Técnico',ic:'brush',it:['br:t025','br:t050','br:disc']},
